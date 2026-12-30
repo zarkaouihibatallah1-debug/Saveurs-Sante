@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saveurs &amp; Santé — Recette</title>
+  <link rel="icon" href="assets/img/logo.jpeg" type="image/jpeg">
+  <link rel="stylesheet" href="assets/css/style.css?v=27">
+  <link rel="stylesheet" href="assets/css/coach.css?v=1">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+  <style>
+    body{background-color:transparent}
+    .recipe-page{position:relative;z-index:1;width:calc(100% - 32px);max-width:1440px;margin:0 auto;padding:22px 0 34px}
+    .back-link{display:inline-block;margin-bottom:14px;color:#3D352E;text-decoration:none;font-size:.88rem;background:rgba(250,246,240,.9);border:1px solid var(--border);border-radius:999px;padding:6px 16px}
+    .back-link:hover{background:var(--sage-deep);border-color:var(--sage-deep);color:#FAF6F0;box-shadow:0 6px 18px rgba(61,53,46,.14)}
+    .recipe-photo{width:100%;max-height:400px;object-fit:cover;border-radius:20px;border:1px solid var(--terracotta-soft);display:block;background:#FAF6F0}
+    .recipe-photo.ss-illustrated-card{border-radius:24px}
+    .recipe-photo.ss-illustrated-card svg{height:auto;max-height:400px}
+    .recipe-head{background:#FAF6F0;border:1px solid var(--terracotta-soft);border-top:3px solid var(--terracotta);border-radius:20px;padding:18px 24px;margin-top:16px;box-shadow:var(--shadow-sm)}
+    .recipe-title{margin:0 0 8px;font-size:clamp(1.85rem,3.8vw,2.65rem);line-height:1.2}
+    .recipe-meta-line{color:var(--muted);margin:0;font-size:.92rem}
+    .recipe-simple{background:#FAF6F0;border:1px solid var(--terracotta-soft);border-top:3px solid var(--terracotta);border-radius:20px;padding:22px 24px;margin-top:16px;display:grid;grid-template-columns:1fr 1.25fr;gap:0 32px;align-items:start;box-shadow:var(--shadow-sm)}
+    .ing-col{border-right:1px solid var(--sage-soft);padding-right:26px}
+    .step-col{padding-left:0}
+    .recipe-simple h2{margin:0 0 4px;font-size:1.28rem;color:#3D352E;letter-spacing:.01em;padding-bottom:8px;border-bottom:1px solid var(--border)}
+    .section-note{color:var(--muted);margin:0 0 14px;font-size:.9rem}
+    .ing-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+    .ing-list li{padding:8px 14px;border:1px solid var(--sage);border-radius:12px;display:flex;justify-content:space-between;gap:12px;font-size:.92rem;background:#FAF6F0;color:#3D352E}
+    .ing-list li:hover{background:var(--sage-soft)}
+    .steps-list{margin:0;padding:0 0 0 1.4rem;list-style:decimal}
+    .steps-list li{padding:0 0 0 4px;margin:0 0 12px;line-height:1.75;font-size:.96rem;border:0;border-radius:0;background:transparent;color:#3D352E}
+    .steps-list li::marker{color:var(--terracotta);font-weight:700}
+    .steps-list li p{margin:0}
+    .small-actions{grid-column:1 / -1;display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--border)}
+    #favBtn{border-color:var(--terracotta-soft);color:var(--terracotta)}
+    #favBtn:hover{background:var(--terracotta-soft);border-color:var(--terracotta);color:#3D352E}
+    .budget-line{margin-top:14px;color:#3D352E;font-size:.92rem;background:var(--sage-soft);border:1px solid var(--sage);border-radius:16px;padding:10px 16px}
+    @media (max-width:860px){ .recipe-simple{grid-template-columns:1fr} .ing-col{border-right:none;border-bottom:1px solid var(--sage-soft);padding-right:0;padding-bottom:16px;margin-bottom:16px} }
+    @media (max-width:640px){ .recipe-page{width:min(1080px,calc(100% - 20px))} .recipe-simple{padding:16px} }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <div class="brand-mark"><img src="assets/img/logo-transparent.png" alt="Logo Saveurs &amp; Santé"></div>
+      </a>
+      <button class="menu-toggle" aria-label="Ouvrir le menu">Menu</button>
+      <nav class="nav-links">
+        <a href="index.html" data-page="index.html">Accueil</a>
+        <a href="choisir.html" data-page="choisir.html">Choisir un plat</a>
+        <a href="livre.html" data-page="livre.html">Découvrir</a>
+        <a href="compte.html" data-page="compte.html" class="btn-nav" data-account-label>Se connecter</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="recipe-page">
+    <a class="back-link" id="backLink" href="livre.html">← Retour au sommaire</a>
+
+    <div id="recipeNotFound" class="empty-state hidden">
+      <h2 style="margin-top:0;color:var(--brown);">Recette introuvable</h2>
+      <p>La recette demandée n’existe pas.</p>
+      <a class="btn btn-primary" href="livre.html">Retour au sommaire</a>
+    </div>
+
+    <article id="recipeContent">
+      <img id="rPhoto" class="recipe-photo" data-pixabay-image="1" src="assets/img/default.jpg" data-reveal="fade" alt="Photo de la recette">
+      <div class="recipe-head" data-reveal>
+        <h1 class="recipe-title" id="rTitle">Recette</h1>
+        <p class="recipe-meta-line" id="rMeta"></p>
+      </div>
+
+      <!-- Coach culinaire intelligent (V1) : démarré depuis la fiche recette -->
+      <section id="coachPanel" class="coach-panel hidden" aria-live="polite">
+        <div class="coach-head">
+          <div>
+            <span class="coach-badge-title">Coach culinaire intelligent</span>
+            <h2>Préparation guidée</h2>
+            <p id="coachSubtitle">Une étape à la fois, avec votre recette sous les yeux.</p>
+          </div>
+          <button class="btn btn-light btn-small" id="coachExitBtn" type="button">Quitter le coach</button>
+        </div>
+
+        <div class="coach-modes" role="group" aria-label="Mode d’accompagnement">
+          <button class="coach-mode-btn active" type="button" data-mode="texte">Texte</button>
+          <button class="coach-mode-btn" type="button" data-mode="camera">Caméra</button>
+          <button class="coach-mode-btn" type="button" data-mode="vocal">Vocal</button>
+          <button class="coach-mode-btn" type="button" data-mode="combine">Combiné</button>
+        </div>
+        <p class="coach-mode-hint" id="coachModeHint"></p>
+
+        <div class="coach-progress">
+          <span id="coachStepCounter">Étape 1 / 10</span>
+          <span id="coachTimeNote"></span>
+        </div>
+        <div class="coach-progress-track" aria-hidden="true"><div class="coach-progress-fill" id="coachProgressFill"></div></div>
+
+        <div class="coach-step-card">
+          <h3>Instruction de l’étape</h3>
+          <p class="coach-step-text" id="coachStepText"></p>
+          <ul class="coach-step-ing" id="coachStepIngredients"></ul>
+          <p class="coach-step-time" id="coachPortionsNote"></p>
+        </div>
+
+        <div id="coachFeedback" class="coach-feedback hidden">
+          <div class="coach-feedback-head">
+            <span class="coach-confidence" id="coachConfiance"></span>
+          </div>
+          <p class="coach-observation hidden" id="coachObservation"></p>
+          <p class="coach-message" id="coachMessage"></p>
+          <div class="coach-confirm-actions hidden" id="coachConfirmActions">
+            <button class="btn btn-primary btn-small" id="coachConfirmYes" type="button">Oui, étape terminée</button>
+            <button class="btn btn-light btn-small" id="coachConfirmNo" type="button">Non, réessayer</button>
+          </div>
+        </div>
+
+        <div id="coachCameraBox" class="coach-camera hidden">
+          <video id="coachVideo" playsinline muted hidden></video>
+          <div class="coach-camera-row">
+            <button class="btn btn-light btn-small" id="coachCamEnable" type="button">Autoriser la caméra</button>
+            <button class="btn btn-primary btn-small" id="coachCamAnalyze" type="button" disabled>Analyser la photo</button>
+            <label class="coach-file-label">Choisir une photo
+              <input id="coachPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+            </label>
+          </div>
+          <p class="coach-hint" id="coachCamHint">La photo sert uniquement à l’analyse de l’étape et n’est pas conservée après réponse.</p>
+        </div>
+
+        <div class="coach-question-row">
+          <input id="coachQuestionInput" type="text" maxlength="300" placeholder="Ex. : Puis-je remplacer le fromage ?">
+          <button class="btn btn-light btn-small" id="coachAskBtn" type="button">Envoyer</button>
+        </div>
+        <div id="coachAnswer" class="coach-answer hidden"></div>
+
+        <div class="coach-timer-box">
+          <span class="coach-timer-display" id="coachTimerDisplay">--:--</span>
+          <span class="coach-hint" id="coachTimerNote" style="margin:0;"></span>
+          <input class="coach-timer-manual hidden" id="coachTimerManual" type="number" min="1" max="180" placeholder="Minutes">
+        </div>
+
+        <div class="coach-actions">
+          <button class="btn btn-primary btn-small" id="coachStepDoneBtn" type="button">Étape terminée</button>
+          <button class="btn btn-light btn-small" id="coachAskFocusBtn" type="button">Poser une question</button>
+          <button class="btn btn-light btn-small" id="coachTimerBtn" type="button">Démarrer le minuteur</button>
+          <button class="btn btn-light btn-small" id="coachRepeatBtn" type="button">Répéter l’instruction</button>
+        </div>
+
+        <p class="coach-safety">Sécurité alimentaire : une image ne permet jamais de garantir qu’un aliment est propre à la consommation. Vérifiez toujours la fraîcheur et la cuisson vous-même.</p>
+        <p class="coach-privacy">
+          <span>Caméra uniquement sur autorisation ; photos transmises pour l’analyse puis non conservées.</span>
+          <button class="coach-link-btn" id="coachClearBtn" type="button">Effacer mes données de coach</button>
+        </p>
+      </section>
+
+      <div class="coach-start-wrap">
+        <button class="btn btn-primary" id="coachStartBtn" type="button">Cuisiner avec l’assistant</button>
+      </div>
+
+      <div class="recipe-simple" data-stagger data-reveal="fade">
+        <section class="ing-col">
+          <h2>Ingrédients</h2>
+          <p class="section-note" id="rPortionsNote"></p>
+          <div class="field" style="max-width:220px;margin-bottom:14px;">
+            <label for="portionInput">Nombre de personnes</label>
+            <input id="portionInput" type="number" min="1" max="30" value="4">
+          </div>
+          <ul class="ing-list" id="rIngredients"></ul>
+          <p class="budget-line" id="rBudget"></p>
+        </section>
+
+        <section class="step-col">
+          <h2>Préparation</h2>
+          <p class="section-note">Étapes à suivre dans l’ordre</p>
+          <ol class="steps-list" id="rSteps"></ol>
+        </section>
+
+        <div class="small-actions">
+          <button class="btn btn-light btn-small" id="favBtn" type="button">☆ Ajouter aux favoris</button>
+          <button class="btn btn-light btn-small" id="printBtn" type="button">Imprimer</button>
+        </div>
+      </div>
+
+      <p class="source-note" id="rSource" style="margin-top:16px;"></p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">Saveurs &amp; Santé</div>
+        <p>Des recettes du monde, adaptées à votre vie.</p>
+      </div>
+      <div class="footer-links">
+        <a href="choisir.html">Choisir un plat</a>
+        <a href="livre.html">Livre de recettes</a>
+        <a href="compte.html">Mon compte</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>window.SS_BASE='';</script>
+  <script src="assets/data/recipes-data.js?v=31"></script>
+  <script src="assets/js/app.js?v=30"></script>
+  <script src="assets/js/pixabay-images.js?v=3"></script>
+  <script src="assets/js/recette.js?v=26"></script>
+  <script src="assets/js/coach.js?v=2"></script>
+  <link rel="stylesheet" href="assets/css/motion.css">
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/CustomEase.min.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script src="assets/js/motion.js"></script>
+</body>
+</html>
