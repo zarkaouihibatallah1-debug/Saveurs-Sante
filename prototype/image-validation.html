@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Validation des images – 10 recettes</title>
+  <style>
+    body { margin: 0; background: #f7f3ec; color: #3d352e; font-family: Arial, sans-serif; }
+    main { width: min(1120px, calc(100% - 32px)); margin: 28px auto 60px; }
+    h1 { margin-bottom: 6px; }
+    .intro { color: #6f665d; margin-bottom: 24px; }
+    .recipe { border: 1px solid #dacabd; border-radius: 18px; background: white; margin: 18px 0; padding: 18px; }
+    .recipe h2 { margin: 0 0 4px; }
+    .recipe-meta { color: #7a6d61; margin-bottom: 14px; }
+    .candidates { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .card { border: 1px solid #e4d9ce; border-radius: 14px; padding: 10px; }
+    .card img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; background: #eee; }
+    .card p { font-size: 12px; line-height: 1.35; margin: 8px 0; }
+    .actions { display: flex; gap: 8px; }
+    button { border: 0; border-radius: 999px; padding: 9px 13px; cursor: pointer; }
+    .validate { background: #8f9c78; color: white; }
+    .check { background: #dfc6a7; }
+    .saved { background: #dff0d8; color: #2f5d2f; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Validation des images – test de 10 recettes</h1>
+    <p class="intro">Vérifiez visuellement chaque candidat. Les choix sont enregistrés localement dans le navigateur.</p>
+    <button type="button" id="exportChoices">Exporter les choix JSON</button>
+    <div id="gallery"></div>
+  </main>
+  <script src="../assets/data/recipes-data.js"></script>
+  <script>
+    const jsonUrl = "../../tools/image_validation/candidates.json";
+    const apiUrl = "../pixabay.php";
+    const storageKey = "saveurs-sante-image-validation";
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[c]));
+    function loadChoices(){
+      try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch (_) { return {}; }
+    }
+    function saveChoices(choices){
+      localStorage.setItem(storageKey, JSON.stringify(choices));
+    }
+    function renderGallery(items, choices){
+      const candidateByKey = {};
+      document.getElementById("gallery").innerHTML = items.map(item => `
+        <section class="recipe" data-id="${item.id_recette}">
+          <h2>${escapeHtml(item.titre)}</h2>
+          <div class="recipe-meta">Recette ${item.id_recette} · ${escapeHtml(item.pays)}</div>
+          ${item.api_error ? `<p role="alert">${escapeHtml(item.api_error)}</p>` : ""}
+          <div class="candidates">
+            ${item.candidates.map((candidate, index) => {
+              const key = `${item.id_recette}:${index}`;
+              candidateByKey[key] = candidate;
+              const canValidate = Boolean(candidate.page_url && candidate.license);
+              return `
+              <article class="card">
+                <img src="${escapeHtml(candidate.preview_url || candidate.url)}" alt="${escapeHtml(item.titre)}" loading="lazy">
+                <p><strong>Source :</strong> ${escapeHtml(candidate.source)}<br>
+                   <strong>Photographe :</strong> ${escapeHtml(candidate.photographer || "Non indiqué")}<br>
+                   <strong>Licence :</strong> ${escapeHtml(candidate.license || "Non indiquée")}
+                   ${candidate.match_title ? `<br><strong>Nom dans la source :</strong> ${escapeHtml(candidate.match_title)}` : ""}
+                   ${candidate.match_country ? `<br><strong>Pays dans la source :</strong> ${escapeHtml(candidate.match_country)}` : ""}
+                   ${candidate.expected_country ? `<br><strong>Pays attendu :</strong> ${escapeHtml(candidate.expected_country)}` : ""}</p>
+                ${candidate.page_url ? `<p><a href="${escapeHtml(candidate.page_url)}" target="_blank" rel="noopener">Voir la page originale</a></p>` : ""}
+                ${candidate.license_url ? `<p><a href="${escapeHtml(candidate.license_url)}" target="_blank" rel="noopener">Voir la licence</a></p>` : ""}
+                <div class="actions">
+                  <button type="button" class="validate" data-key="${escapeHtml(key)}" data-id="${item.id_recette}" ${canValidate ? "" : "disabled"}>Valider cette photo</button>
+                        ${canValidate ? "" : `<small>Métadonnées de source ou de licence manquantes.</small>`}
+                </div>
+              </article>
+            `}).join("")}
+            ${item.candidates.length === 0 && item.fallback_image ? `
+              <article class="card">
+                <img src="${escapeHtml(item.fallback_image)}" alt="Image de secours pour ${escapeHtml(item.titre)}">
+                <p>Aucun résultat Pixabay. Cette illustration est un secours, pas une photo validable.</p>
+              </article>
+            ` : ""}
+          </div>
+          <div class="actions" style="margin-top:12px">
+            <button type="button" class="check" data-check="${item.id_recette}">Marquer à vérifier</button>
+          </div>
+        </section>
+      `).join("");
+      document.querySelectorAll(".validate:not(:disabled)").forEach(button => {
+        button.addEventListener("click", () => {
+          const candidate = candidateByKey[button.dataset.key];
+          choices[button.dataset.id] = {
+            id_recette: Number(button.dataset.id),
+            status: "validée",
+            validated_url: candidate.url,
+            source: candidate.source,
+            photographer: candidate.photographer,
+            page_url: candidate.page_url,
+            license: candidate.license,
+            license_url: candidate.license_url || null,
+            attribution: candidate.photographer ? `${candidate.photographer} / ${candidate.source}` : null
+          };
+          saveChoices(choices);
+          button.className = "saved";
+          button.textContent = "Photo validée";
+        });
+      });
+      document.querySelectorAll("[data-check]").forEach(button => {
+        button.addEventListener("click", () => {
+          choices[button.dataset.check] = { status: "à vérifier", validated_url: null };
+          saveChoices(choices);
+        });
+      });
+      document.querySelectorAll(".validate:not(:disabled)").forEach(button => {
+        if (choices[button.dataset.id]?.validated_url === candidateByKey[button.dataset.key]?.url) {
+          button.className = "saved";
+          button.textContent = "Photo validée";
+        }
+      });
+      document.getElementById("exportChoices").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(choices, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "validated_images.json";
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+    async function loadGallery(){
+      const response = await fetch(jsonUrl);
+      if (!response.ok) throw new Error("Impossible de charger les recettes du lot test.");
+      const items = await response.json();
+      const recipes = window.SS_DATA?.recettes || [];
+      const pilot = items.filter(item => item.id_recette >= 1 && item.id_recette <= 10);
+      const enriched = await Promise.all(pilot.map(async item => {
+        try {
+          const recipe = recipes.find(value => value.id_recette === item.id_recette);
+          if (!recipe) throw new Error("Recette absente des données locales.");
+          const apiResponse = await fetch(`${apiUrl}?id=${encodeURIComponent(item.id_recette)}`);
+          const result = await apiResponse.json();
+          if (!apiResponse.ok) throw new Error(result.error || "La recherche Pixabay a échoué.");
+          return {
+            ...item,
+            candidates: [...item.candidates, ...(result.candidates || [])],
+            fallback_image: result.fallback_image || null
+          };
+        } catch (error) {
+          return { ...item, api_error: error.message || "Erreur de recherche Pixabay." };
+        }
+      }));
+      renderGallery(enriched, loadChoices());
+    }
+    loadGallery().catch(error => {
+      document.getElementById("gallery").innerHTML =
+        `<p role="alert">${escapeHtml(error.message || "Impossible de charger la galerie.")}</p>`;
+      console.error(error);
+    });
+  </script>
+</body>
+</html>

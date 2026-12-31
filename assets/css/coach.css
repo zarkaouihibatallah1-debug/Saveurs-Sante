@@ -1,0 +1,118 @@
+/* Coach culinaire intelligent — V1
+   Styles dédiés, cohérents avec style.css : crème, vert sauge, orange #E8964A,
+   rayon 20 px, bords 1 px. Aucune règle transform (réservée à motion.css). */
+
+.coach-start-wrap{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+.coach-panel{
+  background:var(--cream);
+  border:1px solid var(--border);
+  border-top:3px solid var(--orange);
+  border-radius:var(--radius);
+  padding:20px 24px 22px;
+  margin-top:16px;
+  box-shadow:var(--shadow-md);
+}
+.coach-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.coach-head h2{margin:0 0 4px;font-size:1.45rem;color:var(--brown)}
+.coach-head p{margin:0;color:var(--muted);font-size:.86rem}
+.coach-badge-title{
+  display:inline-block;background:var(--terracotta-soft);border:1px solid var(--orange);
+  color:#8B4F32;border-radius:999px;padding:3px 12px;font-size:.72rem;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;
+}
+.coach-modes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 6px}
+.coach-mode-btn{
+  padding:7px 15px;border-radius:999px;border:1px solid var(--border);
+  background:var(--cream);color:var(--brown);font-size:.84rem;
+}
+.coach-mode-btn:hover{border-color:var(--sage);background:var(--sage-soft)}
+.coach-mode-btn.active{background:var(--sage-deep);border-color:var(--sage-deep);color:var(--cream)}
+.coach-mode-hint{color:var(--muted);font-size:.82rem;margin:4px 0 14px}
+
+.coach-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 8px;font-size:.86rem;color:var(--sage-ink);font-weight:600}
+.coach-progress-track{height:8px;border-radius:999px;background:var(--sage-soft);border:1px solid var(--sage);overflow:hidden;margin-bottom:14px}
+.coach-progress-fill{height:100%;background:var(--orange);width:0;transition:width .3s ease}
+
+.coach-step-card{
+  background:var(--cream);border:1px solid var(--sage);border-radius:16px;padding:16px 18px;
+}
+.coach-step-card h3{margin:0 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--sage-ink)}
+.coach-step-text{margin:0 0 12px;font-size:1.08rem;line-height:1.65;color:var(--brown)}
+.coach-step-ing{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.coach-step-ing li{
+  padding:5px 12px;border-radius:999px;border:1px solid var(--sage);
+  background:var(--sage-soft);color:var(--sage-ink);font-size:.82rem;
+}
+.coach-step-time{margin:10px 0 0;color:var(--muted);font-size:.82rem}
+
+.coach-feedback{
+  margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--sage);
+  background:var(--sage-soft);color:var(--sage-ink);font-size:.9rem;
+}
+.coach-feedback.conf-elevee{background:var(--sage-soft);border-color:var(--sage);color:var(--sage-ink)}
+.coach-feedback.conf-moyenne{background:var(--terracotta-soft);border-color:var(--orange);color:#8B4F32}
+.coach-feedback.conf-faible,.coach-feedback.is-error{background:var(--danger-soft);border-color:var(--danger);color:#9B4E48}
+.coach-feedback-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.coach-confidence{
+  display:inline-block;padding:3px 11px;border-radius:999px;border:1px solid currentColor;
+  font-size:.74rem;font-weight:600;
+}
+.coach-observation{margin:0 0 4px;font-size:.82rem;opacity:.9}
+.coach-message{margin:0;font-weight:600}
+.coach-confirm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.coach-camera{margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--border);background:var(--cream)}
+.coach-camera video{
+  width:100%;max-height:260px;object-fit:cover;border-radius:12px;
+  border:1px solid var(--border);background:#3D352E;margin:0 0 10px;
+}
+.coach-camera video[hidden]{display:none}
+.coach-camera-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.coach-file-label{
+  display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;
+  border-radius:999px;border:1px solid var(--border);background:var(--cream);
+  color:var(--brown);font-size:.84rem;cursor:pointer;
+}
+.coach-file-label:hover{border-color:var(--sage);background:var(--sage-soft)}
+.coach-file-label input{display:none}
+.coach-hint{margin:8px 0 0;color:var(--muted);font-size:.8rem}
+
+.coach-answer{margin-top:12px;padding:12px 16px;border-radius:14px;border:1px solid var(--sage);background:var(--sage-soft);color:var(--sage-ink);font-size:.9rem}
+.coach-answer.is-warning{background:var(--danger-soft);border-color:var(--danger);color:#9B4E48}
+
+.coach-timer-box{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.coach-timer-display{
+  font-variant-numeric:tabular-nums;font-size:1.2rem;font-weight:700;
+  color:var(--brown);background:var(--cream);border:1px solid var(--border);
+  border-radius:12px;padding:6px 16px;min-width:96px;text-align:center;
+}
+.coach-timer-display.running{border-color:var(--orange);color:#8B4F32;background:var(--terracotta-soft)}
+.coach-timer-manual{width:90px;padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--cream);font-size:.85rem;text-align:center}
+
+.coach-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.coach-question-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.coach-question-row input{
+  flex:1 1 240px;min-width:0;padding:10px 16px;border-radius:999px;
+  border:1px solid var(--border);background:var(--cream);font-size:.9rem;
+}
+.coach-question-row input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
+
+.coach-safety{
+  margin:14px 0 0;padding:10px 14px;border-radius:12px;
+  background:var(--danger-soft);border:1px solid rgba(182,95,89,.45);
+  color:#9B4E48;font-size:.82rem;
+}
+.coach-privacy{
+  margin:10px 0 0;color:var(--muted);font-size:.78rem;
+  display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+}
+.coach-link-btn{
+  background:none;border:0;padding:0;color:var(--sage-ink);
+  text-decoration:underline;font-size:.78rem;
+}
+@media (max-width:640px){
+  .coach-panel{padding:16px}
+  .coach-actions .btn,.coach-camera-row .btn{flex:1 1 auto}
+}
+@media print{ .coach-panel,.coach-start-wrap{display:none !important} }

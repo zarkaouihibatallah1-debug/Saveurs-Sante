@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vérification des photos locales — 10 recettes</title>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; background: #f7f3ec; color: #3d352e; font: 16px/1.5 Arial, sans-serif; }
+    main { width: min(1120px, calc(100% - 32px)); margin: 28px auto 60px; }
+    h1 { margin-bottom: 6px; }
+    .intro, .recipe-meta { color: #6f665d; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+    .recipe { overflow: hidden; border: 1px solid #dacabd; border-radius: 16px; background: white; }
+    .recipe img { display: block; width: 100%; height: 220px; object-fit: cover; background: #eee; }
+    .recipe figcaption { padding: 14px; }
+    .recipe h2 { margin: 0 0 4px; font-size: 1.1rem; }
+    .recipe-meta, .file-meta { margin: 0; font-size: .9rem; }
+    .file-meta { margin-top: 8px; overflow-wrap: anywhere; }
+    .status { display: inline-block; margin-top: 10px; padding: 2px 9px; border-radius: 99px; background: #f0dfc7; font-size: .8rem; }
+    [role="alert"] { padding: 12px; border: 1px solid #a33; background: #fff0f0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Vérification des photos — test de 10 recettes</h1>
+    <p class="intro">Les dix associations ci-dessous ont été approuvées et intégrées aux fiches recettes. Les informations de photographe et de licence ne sont pas disponibles dans le dossier fourni.</p>
+    <div id="gallery" class="gallery" aria-live="polite"></div>
+  </main>
+  <script src="../assets/data/recipes-data.js"></script>
+  <script>
+    const gallery = document.getElementById("gallery");
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[character]));
+
+    async function renderGallery() {
+      const response = await fetch("../../tools/image_validation/local_candidates.json");
+      if (!response.ok) throw new Error("Impossible de charger le fichier des associations.");
+      const entries = await response.json();
+      const recipes = window.SS_DATA?.recettes;
+      if (!Array.isArray(recipes)) throw new Error("La liste des recettes n’est pas disponible.");
+
+      gallery.innerHTML = entries.map(entry => {
+        const recipe = recipes[entry.position_liste - 1];
+        if (!recipe || recipe.id_recette !== entry.id_recette) {
+          throw new Error(`La recette à la position ${entry.position_liste} ne correspond plus à l’identifiant ${entry.id_recette}.`);
+        }
+        const imagePath = `../../assets/images/recettes/incoming_640/${encodeURIComponent(entry.fichier)}`;
+        return `
+          <figure class="recipe">
+            <img src="${imagePath}" alt="Photo proposée pour ${escapeHtml(recipe.titre)}" loading="lazy">
+            <figcaption>
+              <h2>${escapeHtml(recipe.titre)}</h2>
+              <p class="recipe-meta">Recette ${entry.id_recette} · ${escapeHtml(recipe.pays)} · Position ${entry.position_liste}</p>
+              <p class="file-meta">Fichier : ${escapeHtml(entry.fichier)}</p>
+              <span class="status">${escapeHtml(entry.statut)}</span>
+            </figcaption>
+          </figure>`;
+      }).join("");
+    }
+
+    renderGallery().catch(error => {
+      gallery.innerHTML = `<p role="alert">${escapeHtml(error.message || "Erreur de chargement de la galerie.")}</p>`;
+      console.error(error);
+    });
+  </script>
+</body>
+</html>

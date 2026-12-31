@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Illustration d'une cloche de restaurant et de couverts">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="68%">
+      <stop offset="0%" stop-color="#FBF8F2"/>
+      <stop offset="100%" stop-color="#F5EFE6"/>
+    </radialGradient>
+    <linearGradient id="dome" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEF2F6"/>
+      <stop offset="55%" stop-color="#DDE5ED"/>
+      <stop offset="100%" stop-color="#C9D5E1"/>
+    </linearGradient>
+    <linearGradient id="tray" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E8EDF2"/>
+      <stop offset="100%" stop-color="#D3DCE6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fond pastel -->
+  <rect width="800" height="600" fill="url(#bg)"/>
+
+  <!-- Cadre fin et discrets motifs -->
+  <rect x="26" y="26" width="748" height="548" rx="3" fill="none" stroke="#7C8DA3" stroke-opacity=".32" stroke-width="1.5"/>
+  <rect x="36" y="36" width="728" height="528" rx="2" fill="none" stroke="#7C8DA3" stroke-opacity=".16" stroke-width="1"/>
+  <circle cx="400" cy="300" r="208" fill="#7C8DA3" fill-opacity=".045"/>
+
+  <!-- Vapeurs délicates -->
+  <g fill="none" stroke="#7C8DA3" stroke-opacity=".42" stroke-width="2.2" stroke-linecap="round">
+    <path d="M366 172c-10-14 10-24 0-38s10-24 0-38"/>
+    <path d="M400 158c-10-14 10-24 0-38s10-24 0-38"/>
+    <path d="M434 172c-10-14 10-24 0-38s10-24 0-38"/>
+  </g>
+
+  <!-- Fourchette à gauche -->
+  <g fill="none" stroke="#7C8DA3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".82">
+    <path d="M188 246v46c0 16 10 26 22 26s22-10 22-26v-46"/>
+    <path d="M188 246v-46M199 246v-46M210 246v-46M221 246v-46"/>
+    <path d="M188 200c0-10 4.9-17 11-17s11 7 11 17M210 200c0-10 4.9-17 11-17s11 7 11 17"/>
+    <path d="M210 318v124" stroke-width="4.4"/>
+  </g>
+
+  <!-- Couteau à droite -->
+  <g fill="none" stroke="#7C8DA3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".82">
+    <path d="M590 442V268c0-32 13-54 25-66 4 24 4 48-2 72-4 16-6 30-6 44v124"/>
+    <path d="M607 442v52" stroke-width="4.4"/>
+  </g>
+
+  <!-- Cloche de restaurant -->
+  <g>
+    <!-- Poignée -->
+    <path d="M386 211c0-13 6-22 14-22s14 9 14 22" fill="none" stroke="#7C8DA3" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="400" cy="184" r="7.5" fill="#EEF2F6" stroke="#7C8DA3" stroke-width="3"/>
+    <rect x="382" y="210" width="36" height="9" rx="4" fill="#DDE5ED" stroke="#7C8DA3" stroke-width="2.5"/>
+
+    <!-- Dôme -->
+    <path d="M262 366c0-82 61.8-148 138-148s138 66 138 148Z" fill="url(#dome)" stroke="#7C8DA3" stroke-width="3.4" stroke-linejoin="round"/>
+    <!-- Reflet -->
+    <path d="M296 340c8-58 49-102 98-110" fill="none" stroke="#FFFFFF" stroke-opacity=".72" stroke-width="6" stroke-linecap="round"/>
+    <path d="M482 258c22 22 36 50 40 82" fill="none" stroke="#7C8DA3" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>
+    <!-- Liseré du dôme -->
+    <path d="M256 366h288" stroke="#7C8DA3" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M268 378h264" stroke="#7C8DA3" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+    <!-- Plateau -->
+    <path d="M232 378h336c0 14-10 22-24 22H256c-14 0-24-8-24-22Z" fill="url(#tray)" stroke="#7C8DA3" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M274 412h252" stroke="#7C8DA3" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Petits points décoratifs -->
+  <g fill="#7C8DA3" opacity=".45">
+    <circle cx="294" cy="446" r="3"/>
+    <circle cx="506" cy="446" r="3"/>
+    <circle cx="400" cy="446" r="3"/>
+  </g>
+
+  <!--Signature discrète -->
+  <text x="400" y="514" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="16" letter-spacing="3.5" fill="#7C8DA3" opacity=".85">SAVEURS &amp; SANTÉ</text>
+  <text x="400" y="538" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="10.5" letter-spacing="1.8" fill="#7C8DA3" opacity=".6">LA PHOTO DU PLAT ARRIVE BIENTÔT</text>
+</svg>

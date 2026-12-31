@@ -1,0 +1,86 @@
+/* Saveurs & Santé — transitions fluides (amélioration progressive) */
+html.motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  will-change: transform, opacity;
+}
+html.motion-ready [data-reveal="fade"] {
+  transform: none;
+}
+
+/* Micro-interactions : une seule source de vérité pour transform (CSS) */
+html.motion-ready .hover-ss,
+html.motion-ready .btn,
+html.motion-ready .option-card,
+html.motion-ready .recipe-card,
+html.motion-ready .country-line,
+html.motion-ready .type-line,
+html.motion-ready .recipe-name-link,
+html.motion-ready .mini-list li,
+html.motion-ready .auth-card,
+html.motion-ready .profile-card,
+html.motion-ready .step-dot,
+html.motion-ready .choice-bar,
+html.motion-ready .choice-panel,
+html.motion-ready .side-item,
+html.motion-ready .type-tab,
+html.motion-ready .auth-tab,
+html.motion-ready .country-line,
+html.motion-ready .type-line,
+html.motion-ready .zone {
+  transition: transform .42s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow .42s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity .30s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color .30s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color .30s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.motion-ready .btn:hover,
+html.motion-ready .btn-primary:hover,
+html.motion-ready .option-card:hover,
+html.motion-ready .recipe-card:hover,
+html.motion-ready .auth-card:hover,
+html.motion-ready .profile-card:hover,
+html.motion-ready .hover-ss:hover {
+  transform: scale(1.01);
+  box-shadow: 0 6px 18px rgba(61, 53, 46, .12);
+}
+/* Étape active / option sélectionnée : fond ardoise, texte crème, ombre douce et léger zoom */
+html.motion-ready .step-dot.active,
+html.motion-ready .option-card.selected {
+  transform: scale(1.02);
+  box-shadow: 0 6px 18px rgba(61, 53, 46, .14);
+}
+html.motion-ready .btn:active,
+html.motion-ready .option-card:active,
+html.motion-ready .recipe-card:active,
+html.motion-ready .step-dot:active {
+  transform: scale(0.985);
+  box-shadow: none;
+}
+html.motion-ready .country-line:hover,
+html.motion-ready .type-line:hover,
+html.motion-ready .recipe-name-link:hover,
+html.motion-ready .mini-list li:hover {
+  transform: scale(1.01);
+  box-shadow: 0 6px 18px rgba(61, 53, 46, .12);
+}
+
+/* Lenis : défilement soyeux */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.motion-ready [data-reveal] { opacity: 1 !important; transform: none !important; }
+  html.motion-ready .btn:hover,
+  html.motion-ready .btn-primary:hover,
+  html.motion-ready .option-card:hover,
+  html.motion-ready .option-card.selected,
+  html.motion-ready .step-dot.active,
+  html.motion-ready .recipe-card:hover,
+  html.motion-ready .country-line:hover,
+  html.motion-ready .type-line:hover,
+  html.motion-ready .recipe-name-link:hover,
+  html.motion-ready .mini-list li:hover { transform: none !important; }
+}

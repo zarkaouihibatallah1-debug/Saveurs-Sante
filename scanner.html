@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saveurs &amp; Santé — Scanner mon frigo</title>
+  <link rel="icon" href="assets/img/logo.jpeg" type="image/jpeg">
+  <link rel="stylesheet" href="assets/css/style.css?v=27">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+  <style>
+    body{background-color:transparent;min-height:100vh}
+    .scanner-page{width:calc(100% - 32px);max-width:1180px;margin:0 auto;padding:34px 0 48px}
+    .scanner-card{background:var(--cream);border:1px solid var(--border);border-top:3px solid var(--sage);border-radius:var(--radius);padding:clamp(20px,5vw,40px);text-align:center;box-shadow:var(--shadow-sm)}
+    .scanner-title{margin:0 0 8px;font-size:clamp(1.7rem,4vw,2.4rem)}
+    .scanner-intro{margin:0 auto 24px;max-width:520px;color:var(--muted)}
+    .photo-input{display:block;width:100%;max-width:440px;margin:0 auto 16px;padding:12px;border:1px dashed var(--sage);border-radius:16px;background:var(--sage-soft)}
+    .photo-preview{display:none;width:min(100%,440px);max-height:360px;object-fit:contain;margin:0 auto 18px;border-radius:16px}
+    .photo-preview.visible{display:block}
+    .scanner-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+    .scanner-status{min-height:1.5em;margin:18px 0 0;color:var(--brown)}
+    .scanner-status.error{color:var(--danger)}
+    .ingredients-result{margin-top:24px;padding:18px;background:var(--sage-soft);border-radius:16px;text-align:left}
+    .ingredients-result h2{margin:0 0 8px;font-size:1.2rem}
+    .ingredients-result p{margin:0}
+    .recipe-results{margin-top:24px;text-align:left}
+    .recipe-results h2{margin:0 0 12px;font-size:1.35rem}
+    .recipe-results .recipe-card{border-left:3px solid var(--sage)}
+    .recipe-results .recipe-body h3{margin:0;font-size:1.1rem}
+    .back-link{display:inline-flex;margin-top:18px;padding:8px 16px;border-radius:var(--radius-pill)}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" aria-label="Saveurs &amp; Santé — Accueil">
+        <div class="brand-mark"><img src="assets/img/logo-transparent.png" alt=""></div>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Ouvrir le menu">Menu</button>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="index.html" data-page="index.html">Accueil</a>
+        <a href="choisir.html" data-page="choisir.html">Choisir un plat</a>
+        <a href="scanner.html" data-page="scanner.html">Scanner mon frigo</a>
+        <a href="livre.html" data-page="livre.html">Découvrir</a>
+        <a href="compte.html" data-page="compte.html" class="btn-nav" data-account-label>Se connecter</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="scanner-page">
+    <section class="scanner-card" aria-labelledby="scannerTitle">
+      <p class="kicker">Des recettes avec ce que vous avez</p>
+      <h1 class="scanner-title" id="scannerTitle">Prenez votre frigo en photo</h1>
+      <p class="scanner-intro">Photographiez vos ingrédients ou choisissez une image depuis votre appareil pour trouver des idées de recettes.</p>
+      <form id="scannerForm">
+        <label class="field" for="photoInput">Photo du contenu de votre frigo</label>
+        <input class="photo-input" type="file" id="photoInput" name="photo" accept="image/*" capture="environment">
+        <img class="photo-preview" id="photoPreview" data-ss-preserve="1" alt="Aperçu de la photo sélectionnée">
+        <div class="scanner-actions">
+          <button class="btn btn-primary" id="analyzeButton" type="submit">Trouver des recettes</button>
+        </div>
+      </form>
+      <p class="scanner-status" id="scannerStatus" role="status" aria-live="polite"></p>
+      <div class="ingredients-result" id="ingredientsResult" hidden>
+        <h2>Ingrédients détectés</h2>
+        <p id="ingredientsList"></p>
+      </div>
+      <section class="recipe-results" id="recipeResults" aria-labelledby="recipeResultsTitle" hidden>
+        <h2 id="recipeResultsTitle">Recettes correspondantes</h2>
+        <div class="recipe-grid" id="recipeGrid"></div>
+      </section>
+      <a class="back-link" href="choisir.html">← Retour au choix de recettes</a>
+    </section>
+  </main>
+
+  <script>window.SS_BASE='';</script>
+  <script src="assets/data/recipes-data.js?v=31"></script>
+  <script src="assets/js/app.js?v=30"></script>
+  <script src="assets/js/pixabay-images.js?v=3"></script>
+  <script>
+    (function(){
+      if(window.SS) window.SS.setupNav();
+      const SS = window.SS || {};
+      const DATA = window.SS_DATA || {recettes:[]};
+      const form = document.getElementById('scannerForm');
+      const input = document.getElementById('photoInput');
+      const preview = document.getElementById('photoPreview');
+      const status = document.getElementById('scannerStatus');
+      const result = document.getElementById('ingredientsResult');
+      const ingredientsList = document.getElementById('ingredientsList');
+      const recipeResults = document.getElementById('recipeResults');
+      const resultsHeading = document.getElementById('recipeResultsTitle');
+      const recipeGrid = document.getElementById('recipeGrid');
+      const analyzeButton = document.getElementById('analyzeButton');
+      let previewUrl = '';
+
+      function renderRecipes(detectedNames){
+        recipeGrid.replaceChildren();
+        const selectedIds = SS.resolveIngredientIds ? SS.resolveIngredientIds(detectedNames) : new Set();
+        const all = DATA.recettes.map(r => ({
+          ...r,
+          totalTime: (r.temps_preparation_min||0) + (r.temps_cuisson_min||0),
+          ...(SS.ingredientComparison ? SS.ingredientComparison(r, selectedIds) : {present:[], missing:[], count:0, missingCount:0})
+        }));
+
+        // Recherche souple : au moins un ingrédient disponible, sans exclusion.
+        const matching = selectedIds.size ? all.filter(r => r.count > 0) : [];
+        const list = SS.sortByFewestMissing
+          ? SS.sortByFewestMissing(matching.length ? matching : all, selectedIds)
+          : (matching.length ? matching : all);
+
+        resultsHeading.textContent = matching.length
+          ? 'Recettes correspondantes (moins d’ingrédients manquants en premier)'
+          : 'Idées de recettes';
+        recipeResults.hidden = false;
+
+        list.slice(0, 36).forEach(function(recipe){
+          const card = document.createElement('article');
+          card.className = 'recipe-card';
+          const photoHtml = `<img class="thumb-img" data-recipe-id="${recipe.id_recette}" data-pixabay-image="1" src="assets/img/default.jpg" alt="${SS.escapeHtml(recipe.titre)}" loading="lazy">`;
+          const commonBadge = recipe.count
+            ? `<span class="badge orange">${recipe.count} ingrédient(s) en commun</span>` : '';
+          const notes = SS.ingredientBadgesHtml
+            ? SS.ingredientBadgesHtml(recipe, selectedIds)
+            : (recipe.count ? `<div class="ing-notes"><span class="ing-note ing-yes">Avec : ${SS.escapeHtml(recipe.present.join(', '))}</span>${(recipe.missing||[]).map(n => `<span class="ing-note ing-no">Sans '${SS.escapeHtml(n)}'</span>`).join('')}</div>` : '');
+
+          card.innerHTML = `<a class="recipe-thumb-link" href="recette.html?id=${recipe.id_recette}&from=scanner" aria-label="Voir la recette : ${SS.escapeHtml(recipe.titre)}">
+              <div class="recipe-thumb">
+                ${photoHtml}
+                <span class="thumb-country">${SS.escapeHtml(recipe.pays)}</span>
+                <div class="thumb-title">${SS.escapeHtml(recipe.titre)}</div>
+              </div>
+            </a>
+            <div class="recipe-body">
+              <div class="recipe-badges">
+                <span class="badge green">${SS.escapeHtml(recipe.type_plat)}</span>
+                <span class="badge">${SS.escapeHtml(recipe.difficulte)}</span>
+                ${commonBadge}
+              </div>
+              ${notes}
+              <div class="recipe-meta">
+                <span><strong>Temps</strong><br>${SS.fmtMin(recipe.totalTime)}</span>
+                <span><strong>Budget / pers.</strong><br>${Number(recipe.budget_personne).toFixed(2)} MAD</span>
+                <span><strong>Difficulté</strong><br>${SS.escapeHtml(recipe.difficulte)}</span>
+                <span><strong>Pays</strong><br>${SS.escapeHtml(recipe.pays)}</span>
+              </div>
+              <div class="card-actions">
+                <a class="btn btn-primary btn-small" href="recette.html?id=${recipe.id_recette}&from=scanner">Voir la recette</a>
+              </div>
+            </div>`;
+          recipeGrid.appendChild(card);
+        });
+        SS.loadPixabayImages(recipeGrid);
+
+        if(!matching.length && detectedNames.length){
+          const hint = document.createElement('p');
+          hint.className = 'notice';
+          hint.style.gridColumn = '1/-1';
+          hint.textContent = 'Aucun ingrédient reconnu ne figure dans notre catalogue : voici des idées de recettes pour vous inspirer.';
+          recipeGrid.appendChild(hint);
+        }
+      }
+
+      input.addEventListener('change', function(){
+        result.hidden = true;
+        recipeResults.hidden = true;
+        recipeGrid.replaceChildren();
+        ingredientsList.textContent = '';
+        status.textContent = '';
+        status.classList.remove('error');
+        if(previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = '';
+        preview.removeAttribute('src');
+        preview.classList.remove('visible');
+        if(input.files && input.files[0]){
+          previewUrl = URL.createObjectURL(input.files[0]);
+          preview.src = previewUrl;
+          preview.classList.add('visible');
+        }
+      });
+
+      form.addEventListener('submit', async function(event){
+        event.preventDefault();
+        const photo = input.files && input.files[0];
+        if(!photo){
+          status.textContent = 'Veuillez d’abord prendre ou choisir une photo.';
+          status.classList.add('error');
+          input.focus();
+          return;
+        }
+
+        status.textContent = 'Analyse en cours…';
+        status.classList.remove('error');
+        result.hidden = true;
+        recipeResults.hidden = true;
+        analyzeButton.disabled = true;
+
+        const formData = new FormData();
+        formData.append('photo', photo);
+        try{
+          const response = await fetch('analyser.php', {method:'POST', body:formData});
+          let data;
+          try{
+            data = await response.json();
+          }catch(error){
+            throw new Error('La réponse du serveur est invalide.');
+          }
+          if(!response.ok) throw new Error(data && data.error ? data.error : 'L’analyse de l’image a échoué.');
+          if(!data || !Array.isArray(data.ingredients) || !data.ingredients.every(item => typeof item === 'string')){
+            throw new Error('La réponse du serveur ne contient pas de résultats valides.');
+          }
+
+          ingredientsList.textContent = data.ingredients.length ? data.ingredients.join(', ') : 'Aucun ingrédient détecté.';
+          result.hidden = false;
+          renderRecipes(data.ingredients);
+          status.textContent = 'Analyse terminée.';
+        }catch(error){
+          status.textContent = error instanceof TypeError
+            ? 'Impossible de contacter le serveur d’analyse. Vérifiez votre connexion puis réessayez.'
+            : error.message || 'Une erreur est survenue pendant l’analyse.';
+          status.classList.add('error');
+        }finally{
+          analyzeButton.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
